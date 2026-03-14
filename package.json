@@ -1,0 +1,32 @@
+{
+  "name": "accurlex-mcp-server",
+  "version": "0.3.0",
+  "type": "module",
+  "description": "MCP server for accurLex Chinese legal AI — legal Q&A, contract review, law lookup, document drafting",
+  "keywords": ["mcp", "legal", "chinese-law", "contract-review", "accurlex", "ai"],
+  "license": "MIT",
+  "author": "accurLex",
+  "homepage": "https://accurlex.com",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/MrPunchLeoanrdo/accurlex-mcp-server.git"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "bin": {
+    "accurlex-mcp-server": "src/index.js"
+  },
+  "files": [
+    "src/",
+    "README.md",
+    ".env.example"
+  ],
+  "scripts": {
+    "start": "node src/index.js"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.9.0",
+    "dotenv": "^17.3.1"
+  }
+}

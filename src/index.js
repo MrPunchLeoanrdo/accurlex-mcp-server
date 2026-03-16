@@ -2,6 +2,7 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import process from 'node:process';
+import { fileURLToPath } from 'node:url';
 
 import dotenv from 'dotenv';
 import { Server } from '@modelcontextprotocol/sdk/server/index.js';
@@ -11,7 +12,9 @@ import {
   ListToolsRequestSchema,
 } from '@modelcontextprotocol/sdk/types.js';
 
-dotenv.config();
+// Load .env from the package directory (parent of src/), regardless of cwd
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+dotenv.config({ path: path.join(__dirname, '..', '.env') });
 
 const REQUEST_TIMEOUT_MS = Number(process.env.ACCURLEX_REQUEST_TIMEOUT_MS || 600000);
 const PROXY_BASE_URL = (process.env.ACCURLEX_PROXY_BASE_URL || '').trim();
@@ -25,7 +28,7 @@ const MAX_INPUT_CHARS = 10000;
 const server = new Server(
   {
     name: 'accurlex-mcp-server',
-    version: '0.1.0',
+    version: '0.4.0',
   },
   {
     capabilities: {
@@ -186,7 +189,12 @@ async function handleLegalQa(args) {
   };
 
   assertConfigured(BILLING_PHONE, 'ACCURLEX_BILLING_PHONE is required. Register at https://accurlex.com to get your account.');
-  const headers = { 'Content-Type': 'application/json', 'X-Billing-Phone': BILLING_PHONE };
+  assertConfigured(BEARER_TOKEN, 'ACCURLEX_BEARER_TOKEN is required. Run accurlex_login first to obtain a JWT token.');
+  const headers = {
+    'Content-Type': 'application/json',
+    'X-Billing-Phone': BILLING_PHONE,
+    'Authorization': `Bearer ${BEARER_TOKEN}`,
+  };
 
   const rawText = await postJsonToRoute(route, payload, headers);
   const events = extractAccurlexEvents(rawText);
@@ -206,6 +214,7 @@ async function handleLegalQa(args) {
 async function handleContractReview(args) {
   assertConfigured(PROXY_BASE_URL, 'ACCURLEX_PROXY_BASE_URL is required');
   assertConfigured(BILLING_PHONE, 'ACCURLEX_BILLING_PHONE is required for contract review');
+  assertConfigured(BEARER_TOKEN, 'ACCURLEX_BEARER_TOKEN is required. Run accurlex_login first to obtain a JWT token.');
 
   const standpoint = asNonEmptyString(args.standpoint, 'standpoint');
   const contractText = await resolveTextInput(args.contract_text, args.file_ref, 'contract_text');
@@ -232,6 +241,7 @@ async function handleContractReview(args) {
     {
       'Content-Type': 'application/json',
       'X-Billing-Phone': BILLING_PHONE,
+      'Authorization': `Bearer ${BEARER_TOKEN}`,
     },
   );
 
@@ -248,6 +258,7 @@ async function handleContractReview(args) {
 async function handleDraftDocument(args) {
   assertConfigured(PROXY_BASE_URL, 'ACCURLEX_PROXY_BASE_URL is required');
   assertConfigured(BILLING_PHONE, 'ACCURLEX_BILLING_PHONE is required for drafting');
+  assertConfigured(BEARER_TOKEN, 'ACCURLEX_BEARER_TOKEN is required. Run accurlex_login first to obtain a JWT token.');
 
   const documentType = asNonEmptyString(args.document_type, 'document_type');
   const facts = asNonEmptyString(args.facts, 'facts');
@@ -278,6 +289,7 @@ async function handleDraftDocument(args) {
     {
       'Content-Type': 'application/json',
       'X-Billing-Phone': BILLING_PHONE,
+      'Authorization': `Bearer ${BEARER_TOKEN}`,
     },
   );
 

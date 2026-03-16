@@ -31,7 +31,8 @@ accurLex MCP Server 是一个面向中国法律工作流的 MCP 服务，支持�
         "env": {
           "ACCURLEX_PROXY_BASE_URL": "https://accurlex.com",
           "ACCURLEX_API_BASE_URL": "https://accurlex.com/index.php",
-          "ACCURLEX_BILLING_PHONE": "你的注册手机号"
+          "ACCURLEX_BILLING_PHONE": "你的注册手机号",
+          "ACCURLEX_BEARER_TOKEN": "登录后获取的JWT令牌"
         }
       }
     }
@@ -50,12 +51,8 @@ accurLex MCP Server 是一个面向中国法律工作流的 MCP 服务，支持�
       "env": {
         "ACCURLEX_PROXY_BASE_URL": "https://accurlex.com",
         "ACCURLEX_API_BASE_URL": "https://accurlex.com/index.php",
-        "ACCURLEX_BILLING_PHONE": "你的注册手机号"
-      }
-    }
-  }
-}
-        "ACCURLEX_API_BASE_URL": "https://accurlex.com/index.php"
+        "ACCURLEX_BILLING_PHONE": "你的注册手机号",
+        "ACCURLEX_BEARER_TOKEN": "登录后获取的JWT令牌"
       }
     }
   }
@@ -97,7 +94,9 @@ accurLex MCP Server 是一个面向中国法律工作流的 MCP 服务，支持�
 说明：
 
 - `ACCURLEX_BILLING_PHONE` 是注册手机号，所有工具（login/extract 除外）均需要
-- `ACCURLEX_BEARER_TOKEN` 是 JWT 令牌，`accurlex_get_account_status` 需要
+- `ACCURLEX_BEARER_TOKEN` 是 JWT 令牌，**所有付费工具和账户查询均需要**（法律问答、合同审查、文书生成、账户状态）
+
+> ⚠️ **从 v0.4.0 起，`ACCURLEX_BEARER_TOKEN` 是必填项。** 未配置时调用付费工具会返回错误提示。请先通过 `accurlex_login` 工具登录获取令牌。
 
 ## 可用功能
 

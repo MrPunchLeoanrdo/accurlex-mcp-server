@@ -111,7 +111,7 @@ accurLex MCP Server 是一个面向中国法律工作流的 MCP 服务，支持�
 
 ## 详细文档
 
-完整的工具参数、工作流、错误处理和平台特定的故障排查指南，请参阅 [.github/skills/accurlex-legal-assistant/SKILL.md](../.github/skills/accurlex-legal-assistant/SKILL.md)。
+完整的工具参数、工作流、错误处理和平台特定的故障排查指南，请参阅 [.github/MrPunchLeonardo/accurLex-legal-assistant-skill/blob/main/accurlex_skill/SKILL.md](https://github.com/MrPunchLeonardo/accurLex-legal-assistant-skill/blob/main/accurlex_skill/SKILL.md)。
 
 ## 常见问题
 

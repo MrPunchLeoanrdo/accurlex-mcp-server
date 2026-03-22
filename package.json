@@ -9,7 +9,7 @@
   "homepage": "https://accurlex.com",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/MrPunchLeoanrdo/accurlex-mcp-server.git"
+    "url": "git+https://github.com/MrPunchLeonardo/accurlex-mcp-server.git"
   },
   "engines": {
     "node": ">=18"

@@ -28,7 +28,7 @@ const MAX_INPUT_CHARS = 10000;
 const server = new Server(
   {
     name: 'accurlex-mcp-server',
-    version: '0.4.0',
+    version: '0.4.1',
   },
   {
     capabilities: {

@@ -24,6 +24,7 @@ const BEARER_TOKEN = (process.env.ACCURLEX_BEARER_TOKEN || '').trim();
 
 const TEXT_FILE_EXTENSIONS = new Set(['.txt', '.text', '.md', '.json', '.csv']);
 const MAX_INPUT_CHARS = 10000;
+const MAX_INPUT_CHARS_PAID = 30000;
 
 const server = new Server(
   {
@@ -44,7 +45,7 @@ const tools = [
     inputSchema: {
       type: 'object',
       properties: {
-        question: { type: 'string', maxLength: 10000, description: 'The legal question to analyze (max 10000 chars).' },
+        question: { type: 'string', maxLength: 30000, description: 'The legal question to analyze (free/deep: max 10000 chars, expert: max 30000 chars).' },
         mode: {
           type: 'string',
           enum: ['deep', 'expert'],
@@ -62,7 +63,7 @@ const tools = [
             required: ['role', 'content'],
           },
         },
-        context_text: { type: 'string', maxLength: 10000, description: 'Optional background facts or extracted file text.' },
+        context_text: { type: 'string', maxLength: 30000, description: 'Optional background facts or extracted file text (free/deep: max 10000 chars, expert: max 30000 chars).' },
       },
       required: ['question'],
     },
@@ -76,13 +77,13 @@ const tools = [
       properties: {
         contract_text: {
           type: 'string',
-          maxLength: 10000,
-          description: 'The contract text to review. Combined with standpoint must not exceed 10000 chars.',
+          maxLength: 30000,
+          description: 'The contract text to review. Combined with standpoint must not exceed 30000 chars.',
         },
         file_ref: { type: 'string', description: 'Local plaintext file path as alternative to contract_text.' },
         standpoint: {
           type: 'string',
-          maxLength: 10000,
+          maxLength: 30000,
           description: 'Your review standpoint and requirements, e.g. "我是甲方（买方），请重点审查付款条款和违约责任".',
         },
         reviewer_name: { type: 'string', maxLength: 40, description: 'Reviewer name for the opinion header, e.g. "张律师".' },
@@ -97,7 +98,7 @@ const tools = [
       type: 'object',
       properties: {
         document_type: { type: 'string', description: 'Document type, e.g. "民事起诉状", "答辩状", "代理词".' },
-        facts: { type: 'string', maxLength: 10000, description: 'Key facts and claims (max 10000 chars).' },
+        facts: { type: 'string', maxLength: 30000, description: 'Key facts and claims (max 30000 chars).' },
         case_file_refs: {
           type: 'array',
           items: { type: 'string' },
@@ -174,10 +175,11 @@ async function handleLegalQa(args) {
   assertConfigured(PROXY_BASE_URL, 'ACCURLEX_PROXY_BASE_URL is required');
 
   const question = asNonEmptyString(args.question, 'question');
-  if (question.length > MAX_INPUT_CHARS) {
-    throw withCode(new Error(`问题字数超出上限（${question.length}/${MAX_INPUT_CHARS}）`), 'input_too_long');
-  }
   const mode = args.mode === 'expert' ? 'expert' : 'deep';
+  const charLimit = mode === 'expert' ? MAX_INPUT_CHARS_PAID : MAX_INPUT_CHARS;
+  if (question.length > charLimit) {
+    throw withCode(new Error(`问题字数超出上限（${question.length}/${charLimit}）`), 'input_too_long');
+  }
   const history = Array.isArray(args.history) ? args.history : [];
   const contextText = optionalString(args.context_text);
   const route = mode === 'expert' ? '/ask_stream' : '/ask_free_stream';
@@ -219,11 +221,11 @@ async function handleContractReview(args) {
   const standpoint = asNonEmptyString(args.standpoint, 'standpoint');
   const contractText = await resolveTextInput(args.contract_text, args.file_ref, 'contract_text');
 
-  // Enforce combined character limit (aligned with website: 10000 chars total)
+  // Enforce combined character limit (contract review is always paid: 30000 chars)
   const totalLen = contractText.length + standpoint.length;
-  if (totalLen > MAX_INPUT_CHARS) {
+  if (totalLen > MAX_INPUT_CHARS_PAID) {
     throw withCode(
-      new Error(`合同文本+审查立场总字数超出上限（${totalLen}/${MAX_INPUT_CHARS}），请精简输入`),
+      new Error(`合同文本+审查立场总字数超出上限（${totalLen}/${MAX_INPUT_CHARS_PAID}），请精简输入`),
       'input_too_long',
     );
   }
@@ -262,8 +264,8 @@ async function handleDraftDocument(args) {
 
   const documentType = asNonEmptyString(args.document_type, 'document_type');
   const facts = asNonEmptyString(args.facts, 'facts');
-  if (facts.length > MAX_INPUT_CHARS) {
-    throw withCode(new Error(`事实描述字数超出上限（${facts.length}/${MAX_INPUT_CHARS}）`), 'input_too_long');
+  if (facts.length > MAX_INPUT_CHARS_PAID) {
+    throw withCode(new Error(`事实描述字数超出上限（${facts.length}/${MAX_INPUT_CHARS_PAID}）`), 'input_too_long');
   }
   const referenceTexts = await resolveManyTextFiles(args.case_file_refs);
   const styleText = optionalString(args.style_file_ref)

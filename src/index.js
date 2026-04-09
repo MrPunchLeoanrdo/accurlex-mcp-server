@@ -29,7 +29,7 @@ const MAX_INPUT_CHARS_PAID = 30000;
 const server = new Server(
   {
     name: 'accurlex-mcp-server',
-    version: '0.4.1',
+    version: '0.4.2',
   },
   {
     capabilities: {

@@ -1,15 +1,25 @@
 {
   "name": "accurlex-mcp-server",
-  "version": "0.4.2",
-  "type": "module",
-  "description": "MCP server for accurLex Chinese legal AI — legal Q&A, contract review, law lookup, document drafting",
-  "keywords": ["mcp", "legal", "chinese-law", "contract-review", "accurlex", "ai"],
+  "version": "0.5.0",
+  "description": "Remote MCP (Streamable HTTP, protocol 2026-07-28) for accurLex Chinese legal AI - config generator, tool schemas and integration examples",
+  "keywords": [
+    "mcp",
+    "legal",
+    "chinese-law",
+    "contract-review",
+    "accurlex",
+    "ai",
+    "streamable-http"
+  ],
   "license": "MIT",
   "author": "accurLex",
-  "homepage": "https://accurlex.com",
+  "homepage": "https://accurlex.com/open-platform/mcp.html",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/MrPunchLeonardo/accurlex-mcp-server.git"
+  },
+  "bugs": {
+    "url": "https://github.com/MrPunchLeonardo/accurlex-mcp-server/issues"
   },
   "engines": {
     "node": ">=18"
@@ -19,14 +29,13 @@
   },
   "files": [
     "src/",
-    "README.md",
-    ".env.example"
+    "schemas/",
+    "examples/",
+    "docs/",
+    "README.md"
   ],
   "scripts": {
     "start": "node src/index.js"
   },
-  "dependencies": {
-    "@modelcontextprotocol/sdk": "^1.9.0",
-    "dotenv": "^17.3.1"
-  }
+  "type": "commonjs"
 }

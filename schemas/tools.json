@@ -1,0 +1,74 @@
+{
+  "tools": [
+    {
+      "name": "accurlex_legal_qa",
+      "description": "中国法律智能问答。提交法律问题，AI 基于 Neo-RAG 引擎检索相关法条后生成分析回答。deep 为免费模式（每日 100 次，问题与背景材料合计不超过 10000 字符），expert 为付费专家模式（不超过 30000 字符）。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "question": { "type": "string", "description": "法律问题" },
+          "mode": { "type": "string", "enum": ["deep", "expert"], "default": "deep", "description": "deep=免费深度模式，expert=付费专家模式" },
+          "context_text": { "type": "string", "description": "可选的背景材料或案件事实，会拼接在问题之前" },
+          "history": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "role": { "type": "string", "enum": ["user", "assistant"] },
+                "content": { "type": "string" }
+              },
+              "required": ["role", "content"]
+            },
+            "description": "多轮对话历史"
+          }
+        },
+        "required": ["question"]
+      }
+    },
+    {
+      "name": "accurlex_law_search",
+      "description": "中国法律法规检索。输入检索需求或案件材料，AI 自动拆解法律议题并覆盖式召回相关法律法规、司法解释条文原文及出处。deep 为免费模式（每日 100 次，不超过 10000 字符），expert 为专家模式（不超过 30000 字符，限时免费至 2026-10-15）。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "prompt": { "type": "string", "description": "检索需求描述或案件材料" },
+          "mode": { "type": "string", "enum": ["deep", "expert"], "default": "deep", "description": "deep=免费模式，expert=专家模式（限时免费至 2026-10-15）" }
+        },
+        "required": ["prompt"]
+      }
+    },
+    {
+      "name": "accurlex_contract_review",
+      "description": "中国法律合同审查。提交合同全文并指定审查立场（例如“我是甲方（买方），请重点审查付款条款和违约责任”），AI 逐条分析风险、引用相关法条并生成审查意见。付费服务，合同文本与审查立场合计不超过 30000 字符。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "contract_text": { "type": "string", "description": "待审查的合同全文" },
+          "standpoint": { "type": "string", "description": "审查立场与要求，例如“我是甲方（买方），请重点审查付款条款和违约责任”" }
+        },
+        "required": ["contract_text", "standpoint"]
+      }
+    },
+    {
+      "name": "accurlex_document_draft",
+      "description": "中国法律文书生成。根据文书类型和案件事实，AI 自动生成起诉状、答辩状、代理词等法律文书草稿。付费服务，事实与要求合计不超过 30000 字符。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "document_type": { "type": "string", "description": "文书类型，如“民事起诉状”“答辩状”“代理词”" },
+          "facts": { "type": "string", "description": "案件关键事实与诉求" },
+          "followup_prompt": { "type": "string", "description": "补充要求或特别说明" }
+        },
+        "required": ["document_type", "facts"]
+      }
+    },
+    {
+      "name": "accurlex_account_usage",
+      "description": "查询当前 API Key 的用量、剩余点数和近 30 天调用统计。不消耗点数，任意有效 API Key 均可调用。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      }
+    }
+  ]
+}

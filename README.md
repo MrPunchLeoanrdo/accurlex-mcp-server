@@ -1,132 +1,133 @@
 # accurLex MCP Server
 
-## Overview
+[![npm version](https://img.shields.io/npm/v/accurlex-mcp-server)](https://www.npmjs.com/package/accurlex-mcp-server)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-accurLex MCP Server 是一个面向中国法律工作流的 MCP 服务，支持法律问答、合同审查、法律文书生成等能力。通过 MCP（Model Context Protocol）协议，可在 VS Code Copilot、Claude Desktop、Cursor、Windsurf、OpenClaw 等 AI 客户端中使用。
+accurLex 知法（accurlex.com）的 **远程 MCP 服务**：一次配置，让 Cursor、Claude Code、Codex、VS Code 等 AI 客户端直接调用中国法律能力——法律问答、法条检索、合同审查、法律文书生成。
 
-- **npm 包名：** `accurlex-mcp-server`
-- **npm 页面：** https://www.npmjs.com/package/accurlex-mcp-server
-- **官网：** https://accurlex.com
+本服务是 **Streamable HTTP（MCP 协议 `2026-07-28`）远程端点**，不需要本地安装服务端；API Key 在 [开放平台控制台](https://accurlex.com/open-platform/console.html) 创建。
 
-## 前置条件
-
-- **Node.js ≥ 18** — 运行 `node --version` 确认。无需 clone 代码，无需手动安装依赖。
+---
 
 ## 快速开始
 
-### 1. 配置 MCP
+### 1. 创建 API Key
 
-根据你使用的 AI 客户端，将以下配置添加到对应位置：
+1. 打开 [accurLex 开放平台控制台](https://accurlex.com/open-platform/console.html) 并登录
+2. 创建一个 API Key（`ak_live_` 开头），勾选需要的权限（scope）
+3. 只把 Key 放在服务端环境变量或客户端密钥管理中，不要提交到公开仓库
 
-**VS Code Copilot** — 在工作区**根目录**创建 `.vscode/settings.json`：
+### 2. 配置客户端
 
-```json
-{
-  "mcp": {
-    "servers": {
-      "accurlex": {
-        "type": "stdio",
-        "command": "npx",
-        "args": ["-y", "accurlex-mcp-server"],
-        "env": {
-          "ACCURLEX_PROXY_BASE_URL": "https://accurlex.com",
-          "ACCURLEX_API_BASE_URL": "https://accurlex.com/index.php",
-          "ACCURLEX_BILLING_PHONE": "你的注册手机号",
-          "ACCURLEX_BEARER_TOKEN": "登录后获取的JWT令牌"
-        }
-      }
-    }
-  }
-}
-```
-
-**Claude Desktop** — 编辑 `%APPDATA%\Claude\claude_desktop_config.json`（Windows）或 `~/Library/Application Support/Claude/claude_desktop_config.json`（macOS）：
+以 Cursor / Claude Code / VS Code 的 `.mcp.json` 为例：
 
 ```json
 {
   "mcpServers": {
     "accurlex": {
-      "command": "npx",
-      "args": ["-y", "accurlex-mcp-server"],
-      "env": {
-        "ACCURLEX_PROXY_BASE_URL": "https://accurlex.com",
-        "ACCURLEX_API_BASE_URL": "https://accurlex.com/index.php",
-        "ACCURLEX_BILLING_PHONE": "你的注册手机号",
-        "ACCURLEX_BEARER_TOKEN": "登录后获取的JWT令牌"
+      "type": "http",
+      "url": "https://accurlex.com/mcp/stream",
+      "headers": {
+        "Authorization": "Bearer ak_live_YOUR_API_KEY"
       }
     }
   }
 }
 ```
 
-**Cursor** — 在项目根目录创建 `.cursor/mcp.json`，格式同 Claude Desktop。
+也可以直接用本包生成配置：
 
-**Windsurf** — 在项目根目录创建 `.windsurf/mcp.json`，格式同 Claude Desktop。
+```bash
+# JSON（Cursor / Claude Code / VS Code）
+npx accurlex-mcp-server --key ak_live_YOUR_API_KEY
 
-**OpenClaw** — 使用与 Claude Desktop 相同的 stdio MCP 配置结构。
+# TOML（Codex CLI）
+npx accurlex-mcp-server --key ak_live_YOUR_API_KEY --format toml
+```
 
-> ⚠️ **Windows 上如果遇到 `npx` 找不到的问题，将 `"command"` 改为 `"npx.cmd"`。**
+更多客户端配置见 [docs/client-configs.md](docs/client-configs.md)。
 
-### 2. 重启客户端
+### 3. 开始使用
 
-- VS Code：`Ctrl+Shift+P` → `Developer: Reload Window`
-- Claude Desktop：完全退出并重新打开
-- Cursor / Windsurf：重启编辑器
+配置完成后刷新工具列表，向 AI 提问，例如：
 
-### 3. 验证安装
+- “根据《民法典》分析一下违约金过高能否请求调整？”
+- “审查这份合同的付款条款和违约责任”
+- “帮我起草一份民事起诉状”
 
-在 AI 对话中发送以下消息测试（免费配额，需已配置 `ACCURLEX_BILLING_PHONE`）：
+---
 
-> "劳动合同试用期最长不能超过多久？"
+## 端点与协议
 
-如果 AI 调用了 `accurlex_legal_qa` 工具并返回了法律分析，说明安装成功。
+| 项目 | 值 |
+|---|---|
+| 端点 | `POST https://accurlex.com/mcp/stream` |
+| 协议 | MCP `2026-07-28`，Streamable HTTP（无状态，不需要会话 ID） |
+| 认证 | 请求头 `Authorization: Bearer ak_live_...` |
+| 请求体 | 单条 JSON-RPC 2.0 消息，最大 2MB |
+| 流式 | Accept 含 `text/event-stream` 时返回 SSE，否则单条 JSON |
 
-### 4. 配置登录信息（账户查询、付费功能）
+### 请求头
 
-使用前，请先到 https://accurlex.com 注册账号，将手机号填入客户端配置的 `ACCURLEX_BILLING_PHONE` 字段。
+| 头 | 说明 |
+|---|---|
+| `MCP-Protocol-Version` | `2026-07-28` |
+| `Mcp-Method` | 与 body 的 `method` 一致，如 `tools/call` |
+| `Mcp-Name` | `tools/call` 必填，与 `body.params.name` 一致 |
+| `Accept` | `application/json, text/event-stream` |
 
-如果需要账户查询，可在 AI 对话中说：
+## 工具
 
-> "帮我登录 accurLex，手机号 138xxxx1234，密码 xxx"
+| 工具 | 必填参数 | 计费 |
+|---|---|---|
+| `accurlex_legal_qa` | `question` | `deep` 免费（每日 100 次，≤10000 字符）；`expert` 付费 5 点（≤30000 字符） |
+| `accurlex_law_search` | `prompt` | `deep` 免费（每日 100 次，≤10000 字符）；`expert` 促销期免费（≤30000 字符，限时免费至 2026-10-15），到期自动恢复付费 5 点 |
+| `accurlex_contract_review` | `contract_text` + `standpoint` | 付费 10 点（合计 ≤30000 字符） |
+| `accurlex_document_draft` | `document_type` + `facts` | 付费 10 点（合计 ≤30000 字符） |
+| `accurlex_account_usage` | 无 | 免费，不消耗点数 |
 
-登录成功后，将返回的 `ACCURLEX_BEARER_TOKEN` 添加到客户端配置的 `env` 字段中，然后重启客户端。
+完整 JSON Schema 见 [schemas/tools.json](schemas/tools.json)，调用示例见 [examples/](examples/)。
 
-说明：
+## 调用示例
 
-- `ACCURLEX_BILLING_PHONE` 是注册手机号，所有工具（login/extract 除外）均需要
-- `ACCURLEX_BEARER_TOKEN` 是 JWT 令牌，**所有付费工具和账户查询均需要**（法律问答、合同审查、文书生成、账户状态）
+`server/discover`（协议协商）：
 
-> ⚠️ **从 v0.4.0 起，`ACCURLEX_BEARER_TOKEN` 是必填项。** 未配置时调用付费工具会返回错误提示。请先通过 `accurlex_login` 工具登录获取令牌。
+```bash
+curl -sS -X POST https://accurlex.com/mcp/stream \
+  -H "Authorization: Bearer ak_live_YOUR_API_KEY" \
+  -H "MCP-Protocol-Version: 2026-07-28" \
+  -H "Mcp-Method: server/discover" \
+  -H "Content-Type: application/json" \
+  -d '{"jsonrpc":"2.0","id":1,"method":"server/discover","params":{"_meta":{"io.modelcontextprotocol/protocolVersion":"2026-07-28"}}}'
+```
 
-## 可用功能
+`tools/call`（deep 免费法律问答）：
 
-| 功能 | 工具名 | 计费 | 预期耗时 |
-|------|--------|------|---------|
-| 法律问答（免费配额，需注册） | `accurlex_legal_qa` (deep) | 免费 | 10-30 秒 |
-| 法律问答（专业） | `accurlex_legal_qa` (expert) | 扣点 | 10-30 秒 |
-| 合同审查 | `accurlex_contract_review` | 扣点 | 1-3 分钟 |
-| 法律文书生成 | `accurlex_draft_document` | 扣点 | 1-2 分钟 |
-| 查询账户余额 | `accurlex_get_account_status` | 免费 | 1-3 秒 |
-| 提取文件文本 | `accurlex_extract_text_from_file` | 免费 | <1 秒 |
+```bash
+curl -sS -X POST https://accurlex.com/mcp/stream \
+  -H "Authorization: Bearer ak_live_YOUR_API_KEY" \
+  -H "MCP-Protocol-Version: 2026-07-28" \
+  -H "Mcp-Method: tools/call" \
+  -H "Mcp-Name: accurlex_legal_qa" \
+  -H "Accept: application/json, text/event-stream" \
+  -H "Content-Type: application/json" \
+  -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"accurlex_legal_qa","arguments":{"question":"合同约定的违约金过高时，可以请求法院调整吗？","mode":"deep"},"_meta":{"io.modelcontextprotocol/protocolVersion":"2026-07-28"}}}'
+```
 
-## 详细文档
+JavaScript 与 Python 示例见 [examples/](examples/)。
 
-完整的工具参数、工作流、错误处理和平台特定的故障排查指南，请参阅 [.github/MrPunchLeonardo/accurLex-legal-assistant-skill/blob/main/accurlex_skill/SKILL.md](https://github.com/MrPunchLeonardo/accurLex-legal-assistant-skill/blob/main/accurlex_skill/SKILL.md)。
+## 计费与额度
 
-## 常见问题
+- 与 accurLex REST API 共用同一套 API Key、scope、每日免费额度与点数计费
+- 免费调用也写入用量台账（0 点）；付费调用失败自动退款
+- 服务端无状态、不提供请求级去重；客户端应避免自动重试付费工具调用
+- SSE 连接断开即取消：计费后断连自动退款，计费前断连不扣费
 
-| 问题 | 解决方案 |
-|------|---------|
-| 工具未出现在 AI 对话中 | 确认配置文件路径正确（VS Code 必须在工作区**根目录**的 `.vscode/settings.json`），然后重启客户端 |
-| `tool_unavailable` 错误 | 环境变量未设置，检查 `env` 字段中的 `ACCURLEX_PROXY_BASE_URL`、`ACCURLEX_API_BASE_URL`、`ACCURLEX_BILLING_PHONE` |
-| `ENOENT` / `npx` 找不到 | Node.js 未安装或未在 PATH 中，Windows 上尝试将 `command` 改为 `npx.cmd` |
-| 合同审查“超时” | 合同审查正常需要 1-3 分钟，请耐心等待 |
-| JWT 令牌过期 | 重新调用 `accurlex_login`，更新配置中的 `ACCURLEX_BEARER_TOKEN`，重启客户端 |
+## 支持范围
 
-## Contributing
+- 支持 `2026-07-28` 及之后的 MCP 协议版本（Streamable HTTP / 无状态）
+- 旧版 initialize 握手（2024/2025）与旧版 stdio 包不兼容，已退役
 
-Contributions are welcome. Please follow the standard Git workflow.
+## 许可
 
-## License
-
-MIT License. See the LICENSE file for more details.
+MIT License，见 [LICENSE](LICENSE)。

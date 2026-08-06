@@ -123,6 +123,17 @@ JavaScript 与 Python 示例见 [examples/](examples/)。
 - 服务端无状态、不提供请求级去重；客户端应避免自动重试付费工具调用
 - SSE 连接断开即取消：计费后断连自动退款，计费前断连不扣费
 
+## 错误处理
+
+完整错误码表（协议层 JSON-RPC 错误码、HTTP 状态码、工具级 `isError` 错误码及处理建议）见
+[accurLex MCP 文档 · 错误码](https://accurlex.com/open-platform/mcp.html#pr-errors)。要点：
+
+- 工具级失败 HTTP 仍为 200，必须检查 `result.isError` 与 `structuredContent.error`
+  （如 `scope_denied`、`daily_quota_exceeded`、`exceed_char_limit`、`too_many_requests`、`cancelled`）
+- 协议/传输层错误返回 JSON-RPC error 字段：`-32022`（协议版本不支持）、`-32020`（请求头与 body 不一致）、
+  `-32000`（请求体超过 2MB）、`-32700` / `-32600` / `-32601`（JSON-RPC 解析/请求/方法错误）
+- IP 层限流返回 HTTP `429` 普通 JSON：`{"error":"too_many_requests"}`
+
 ## 支持范围
 
 - 支持 `2026-07-28` 及之后的 MCP 协议版本（Streamable HTTP / 无状态）
